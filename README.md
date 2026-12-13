@@ -4,7 +4,7 @@
 
 Built for the **Long Tail** hackathon (CoinGecko API × Superteam), **Analytics, Data & Media** track.
 
-- **Live demo:** _placeholder — add deployed URL here_
+- **Live demo:** https://ball-ibra.github.io/solana-pulse/
 - **Demo video:** _placeholder — add video link here_
 
 ## Who it's for
@@ -91,7 +91,11 @@ Responses are cached in localStorage (120s for markets/global, longer for catego
 
 ## Screenshots
 
-_Placeholder — add screenshots of the overview, sector rotation, brief, and token detail here._
+![Overview, daily brief and sector rotation](screenshots/shot-overview.png)
+
+![Top gainers, top losers and contract lookup](screenshots/shot-movers.png)
+
+![Top 250 Solana ecosystem tokens with sector badges and sparklines](screenshots/shot-table.png)
 
 ## Tech
 
