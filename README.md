@@ -5,7 +5,7 @@
 Built for the **Long Tail** hackathon (CoinGecko API × Superteam), **Analytics, Data & Media** track.
 
 - **Live demo:** https://ball-ibra.github.io/solana-pulse/
-- **Demo video:** _placeholder — add video link here_
+- **Demo video:** https://x.com/Ball_Ibra04/status/2132223823990988951
 
 ## Who it's for
 
