@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solana Pulse — Where money is rotating inside Solana, today</title>
+<meta name="description" content="A Solana ecosystem analytics dashboard powered by the CoinGecko API: sector rotation, top tokens, movers, contract lookup, and an auto-generated daily brief you can share in one click.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%239945FF'/%3E%3Cstop offset='1' stop-color='%2314F195'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%230b0e14'/%3E%3Cpath d='M4 18h6l3-8 4 12 3-6h8' fill='none' stroke='url(%23g)' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#" aria-label="Solana Pulse home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#9945FF"></stop>
+            <stop offset="1" stop-color="#14F195"></stop>
+          </linearGradient>
+        </defs>
+        <rect width="32" height="32" rx="8" fill="#12161f"></rect>
+        <path d="M4 18h6l3-8 4 12 3-6h8" fill="none" stroke="url(#brandGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+      <span class="brand-text">
+        <strong>Solana Pulse</strong>
+        <small>Where money is rotating inside Solana, today</small>
+      </span>
+    </a>
+    <div class="topbar-actions">
+      <span id="updatedAt" class="updated-at" title="Last successful data refresh"></span>
+      <button id="refreshBtn" class="btn btn-ghost" type="button" title="Refresh data">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        <span>Refresh</span>
+      </button>
+      <button id="apiKeyBtn" class="btn btn-ghost" type="button" title="Optional CoinGecko Demo API key for higher rate limits">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3"/><path d="M16.5 6.5l3 3"/></svg>
+        <span>API key</span>
+        <span id="apiKeyDot" class="key-dot" hidden></span>
+      </button>
+      <button id="phantomBtn" class="btn btn-phantom" type="button" hidden>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16.5 12.5h.01"/></svg>
+        <span id="phantomLabel">Connect Phantom</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <div id="statusBanner" class="status-banner" hidden></div>
+
+  <!-- Overview strip -->
+  <section class="hero" aria-label="Ecosystem overview">
+    <div class="stat-card stat-card--accent" id="statSol">
+      <div class="stat-label">SOL price</div>
+      <div class="stat-value" data-field="value">—</div>
+      <div class="stat-sub" data-field="sub">Loading…</div>
+      <div class="stat-spark" data-field="spark"></div>
+    </div>
+    <div class="stat-card" id="statNative">
+      <div class="stat-label">Solana-native market cap</div>
+      <div class="stat-value" data-field="value">—</div>
+      <div class="stat-sub" data-field="sub">Excl. stablecoins &amp; bridged majors</div>
+    </div>
+    <div class="stat-card" id="statEcosystem">
+      <div class="stat-label">Ecosystem category total</div>
+      <div class="stat-value" data-field="value">—</div>
+      <div class="stat-sub" data-field="sub">Top 250 tokens in CoinGecko's Solana category</div>
+    </div>
+    <div class="stat-card" id="statVolume">
+      <div class="stat-label">Native 24h volume</div>
+      <div class="stat-value" data-field="value">—</div>
+      <div class="stat-sub" data-field="sub">Turnover vs native market cap</div>
+    </div>
+    <div class="stat-card" id="statGlobal">
+      <div class="stat-label">Global crypto context</div>
+      <div class="stat-value" data-field="value">—</div>
+      <div class="stat-sub" data-field="sub">BTC dominance · SOL share of global</div>
+    </div>
+  </section>
+
+  <!-- Brief + Sector rotation -->
+  <section class="grid-2">
+    <article class="card brief-card" aria-label="Daily brief">
+      <div class="card-head">
+        <h2>Today's brief</h2>
+        <span class="card-head-note">Auto-written from live data</span>
+      </div>
+      <p id="briefText" class="brief-text">Loading live market data…</p>
+      <div class="brief-meta">
+        <span id="briefMeta"></span>
+        <span id="briefChars" class="brief-chars"></span>
+      </div>
+      <div class="brief-actions">
+        <button id="copyBriefBtn" class="btn btn-primary" type="button" disabled>Copy brief</button>
+        <a id="shareXBtn" class="btn btn-ghost" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true">Share on X</a>
+      </div>
+      <p class="attribution">Data by <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">CoinGecko</a></p>
+    </article>
+
+    <article class="card" aria-label="Sector rotation">
+      <div class="card-head">
+        <h2>Sector rotation</h2>
+        <span class="card-head-note">Share of native market cap · ranked by relative strength</span>
+      </div>
+      <div id="sectorList" class="sector-list">
+        <div class="skeleton-rows" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+      <p id="sectorFootnote" class="card-footnote"></p>
+    </article>
+  </section>
+
+  <!-- Movers -->
+  <section class="grid-2" aria-label="Top movers">
+    <article class="card">
+      <div class="card-head">
+        <h2>Top gainers <span class="head-dim">24h</span></h2>
+        <span class="card-head-note">Native tokens · volume &gt; $500K</span>
+      </div>
+      <div id="gainersList" class="mover-list"></div>
+    </article>
+    <article class="card">
+      <div class="card-head">
+        <h2>Top losers <span class="head-dim">24h</span></h2>
+        <span class="card-head-note">Native tokens · volume &gt; $500K</span>
+      </div>
+      <div id="losersList" class="mover-list"></div>
+    </article>
+  </section>
+
+  <!-- Contract lookup -->
+  <section class="card lookup-card" aria-label="Token lookup by Solana contract address">
+    <div class="card-head">
+      <h2>Look up a Solana token</h2>
+      <span class="card-head-note">Paste any Solana mint / contract address</span>
+    </div>
+    <form id="lookupForm" class="lookup-form" autocomplete="off">
+      <input id="lookupInput" class="lookup-input" type="text" spellcheck="false"
+             placeholder="e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263 (BONK)"
+             aria-label="Solana contract address">
+      <button id="lookupBtn" class="btn btn-primary" type="submit">Look up</button>
+    </form>
+    <div id="lookupResult" class="lookup-result"></div>
+  </section>
+
+  <!-- Token table -->
+  <section class="card table-card" aria-label="Top Solana ecosystem tokens">
+    <div class="card-head table-head">
+      <h2>Top Solana ecosystem tokens</h2>
+      <span class="card-head-note">CoinGecko category · top 250 by market cap · click a row for detail</span>
+    </div>
+    <div class="table-tools">
+      <input id="tableSearch" class="table-search" type="search" placeholder="Search name or symbol…" aria-label="Search tokens">
+      <div id="sectorChips" class="sector-chips" role="group" aria-label="Filter by sector"></div>
+    </div>
+    <div class="table-wrap">
+      <table class="token-table" id="tokenTable">
+        <thead>
+          <tr>
+            <th class="col-rank">#</th>
+            <th class="col-token">Token</th>
+            <th class="col-sector">Sector</th>
+            <th class="num sortable" data-sort="price">Price</th>
+            <th class="num sortable" data-sort="change24h">24h %</th>
+            <th class="num sortable" data-sort="change7d">7d %</th>
+            <th class="num sortable sorted-desc" data-sort="mcap">Market cap</th>
+            <th class="num sortable" data-sort="volume">Volume 24h</th>
+            <th class="col-spark">Last 7 days</th>
+          </tr>
+        </thead>
+        <tbody id="tokenTableBody">
+          <tr><td colspan="9" class="table-empty">Loading live market data…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-foot">
+      <span id="tableCount"></span>
+      <button id="tableToggleBtn" class="btn btn-ghost btn-small" type="button" hidden>Show all</button>
+    </div>
+    <p class="attribution">Market data by <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">CoinGecko</a></p>
+  </section>
+
+  <footer class="footer">
+    <p><strong>Solana Pulse</strong> — built for the Long Tail hackathon (CoinGecko API × Superteam), Analytics, Data &amp; Media track.</p>
+    <p>Data by <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">CoinGecko</a>. Sector classification is curated in-app; "native" totals exclude stablecoins and bridged/multi-chain majors so rotation signals reflect Solana-native tokens. Figures are computed from the top 250 tokens in CoinGecko's Solana Ecosystem category.</p>
+    <p class="footer-dim">Not financial advice. Prices can move fast; always verify before trading.</p>
+  </footer>
+</main>
+
+<!-- Token detail modal -->
+<div id="tokenModal" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button id="modalClose" class="modal-close" type="button" aria-label="Close">×</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- API key modal -->
+<div id="apiKeyModal" class="modal-backdrop" hidden>
+  <div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="apiKeyTitle">
+    <button id="apiKeyClose" class="modal-close" type="button" aria-label="Close">×</button>
+    <h2 id="apiKeyTitle" class="modal-title">CoinGecko Demo API key <span class="head-dim">(optional)</span></h2>
+    <p class="modal-text">Solana Pulse works without a key. Adding a free CoinGecko Demo API key raises the rate limit, so refreshes and token lookups fail less often.</p>
+    <p class="modal-text">Your key is stored only in this browser (localStorage) and sent only to CoinGecko as the <code>x-cg-demo-api-key</code> header. It is never embedded in this app's code.</p>
+    <label class="field-label" for="apiKeyInput">Demo API key</label>
+    <input id="apiKeyInput" class="lookup-input" type="password" spellcheck="false" placeholder="CG-…" autocomplete="off">
+    <div class="modal-actions">
+      <button id="apiKeySave" class="btn btn-primary" type="button">Save key</button>
+      <button id="apiKeyClear" class="btn btn-ghost" type="button">Remove key</button>
+      <a class="btn btn-ghost" href="https://www.coingecko.com/en/api/pricing" target="_blank" rel="noopener noreferrer">Get a free key</a>
+    </div>
+    <p id="apiKeyStatus" class="modal-text modal-status"></p>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
